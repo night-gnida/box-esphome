@@ -1,0 +1,220 @@
+esphome:
+  name: grow-relay
+  friendly_name: Гроубокс реле
+
+esp32:
+  board: esp32-s3-devkitc-1
+  variant: ESP32S3
+  framework:
+    type: arduino
+
+ethernet:
+  type: W5500
+  clk_pin: GPIO15
+  mosi_pin: GPIO13
+  miso_pin: GPIO14
+  cs_pin: GPIO16
+  interrupt_pin: GPIO12
+
+api:
+  encryption:
+    key: !secret grow_relay_api_key
+  reboot_timeout: 0s
+
+ota:
+  - platform: esphome
+    password: !secret grow_relay_ota
+
+i2c:
+  sda: GPIO42
+  scl: GPIO41
+  scan: true
+
+pca9554:
+  - id: relay_expander
+    address: 0x20
+
+time:
+  - platform: pcf85063
+    id: rtc_time
+
+switch:
+  - platform: gpio
+    pin:
+      pca9554: relay_expander
+      number: 0
+    id: light_top
+    name: "Свет: верх (драйвер 220В)"
+    restore_mode: ALWAYS_OFF
+    icon: mdi:lightbulb
+
+  - platform: gpio
+    pin:
+      pca9554: relay_expander
+      number: 1
+    id: light_side_1
+    name: "Свет: борт 1 (драйвер 220В)"
+    restore_mode: ALWAYS_OFF
+    icon: mdi:lightbulb
+
+  - platform: gpio
+    pin:
+      pca9554: relay_expander
+      number: 2
+    id: light_side_2
+    name: "Свет: борт 2 (драйвер 220В)"
+    restore_mode: ALWAYS_OFF
+    icon: mdi:lightbulb
+
+  - platform: gpio
+    pin:
+      pca9554: relay_expander
+      number: 3
+    id: fan_boost
+    name: "Вытяжка: буст (закоротка конденсатора)"
+    restore_mode: ALWAYS_OFF
+    icon: mdi:fan
+
+  - platform: gpio
+    pin:
+      pca9554: relay_expander
+      number: 4
+    id: co2_valve
+    name: "Клапан CO2"
+    restore_mode: ALWAYS_OFF
+    icon: mdi:molecule-co2
+
+  - platform: gpio
+    pin:
+      pca9554: relay_expander
+      number: 5
+    id: pump
+    name: "Насос полива"
+    restore_mode: ALWAYS_OFF
+    icon: mdi:water-pump
+
+  - platform: gpio
+    pin:
+      pca9554: relay_expander
+      number: 6
+    id: heater
+    name: "Обогрев / увлажнитель"
+    restore_mode: ALWAYS_OFF
+    icon: mdi:radiator
+
+  - platform: gpio
+    pin:
+      pca9554: relay_expander
+      number: 7
+    id: aux_socket
+    name: "Резервная линия"
+    restore_mode: ALWAYS_OFF
+
+binary_sensor:
+  - platform: gpio
+    pin: GPIO4
+    id: di1_door
+    name: "Дверца камеры"
+    device_class: door
+    filters:
+      - delayed_on: 50ms
+
+  - platform: gpio
+    pin: GPIO5
+    id: di2_leak
+    name: "Протечка на полу"
+    device_class: moisture
+    filters:
+      - delayed_on: 100ms
+
+  - platform: gpio
+    pin: GPIO6
+    id: di3_tank_low
+    name: "Бак: низкий уровень"
+    device_class: problem
+
+  - platform: gpio
+    pin: GPIO7
+    id: di4_tank_high
+    name: "Бак: полный (поплавок верх)"
+    device_class: safety
+
+  - platform: gpio
+    pin: GPIO8
+    id: di5_thermal_fuse
+    name: "Термопредохранитель 60C (драйверы)"
+    device_class: safety
+
+  - platform: gpio
+    pin: GPIO9
+    id: di6_reserved
+    name: "DI6 резерв"
+
+  - platform: gpio
+    pin: GPIO10
+    id: di7_reserved
+    name: "DI7 резерв"
+
+  - platform: gpio
+    pin: GPIO11
+    id: di8_reserved
+    name: "DI8 резерв"
+
+uart:
+  id: mod_bus_uart
+  tx_pin: GPIO17
+  rx_pin: GPIO18
+  baud_rate: 9600
+  data_bits: 8
+  stop_bits: 1
+  parity: NONE
+
+modbus:
+  id: modbus_grow
+  uart_id: mod_bus_uart
+  send_wait_time: 200ms
+
+modbus_controller:
+  - address: 1
+    id: soil_sensor
+    modbus_id: modbus_grow
+    update_interval: 60s
+
+sensor:
+  - platform: uptime
+    name: "Uptime реле-платы"
+  - platform: modbus_controller
+    modbus_controller_id: soil_sensor
+    name: "Почва: влажность"
+    id: soil_moisture
+    address: 0x0000
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: soil_sensor
+    name: "Почва: температура"
+    id: soil_temp
+    address: 0x0001
+    register_type: holding
+    value_type: S_WORD
+    unit_of_measurement: "°C"
+    accuracy_decimals: 1
+    filters:
+      - multiply: 0.1
+  - platform: modbus_controller
+    modbus_controller_id: soil_sensor
+    name: "Почва: EC"
+    id: soil_ec
+    address: 0x0002
+    register_type: holding
+    value_type: U_WORD
+    unit_of_measurement: "µS/cm"
+    accuracy_decimals: 0
+
+text_sensor:
+  - platform: version
+    name: "ESPHome версия"
