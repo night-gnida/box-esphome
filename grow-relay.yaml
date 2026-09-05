@@ -2,6 +2,9 @@ esphome:
   name: grow-relay
   friendly_name: Гроубокс реле
 
+logger:
+  hardware_uart: USB_SERIAL_JTAG
+
 esp32:
   board: esp32-s3-devkitc-1
   variant: ESP32S3
