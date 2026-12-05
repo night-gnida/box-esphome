@@ -115,10 +115,14 @@ time:
               if (!now.is_valid()) return;
               const int cur = now.hour * 60 + now.minute;
               const auto apply = [&](auto *sw, auto *mode, auto *on_dt, auto *off_dt) {
-                if (mode->state != "По расписанию" || !on_dt->has_value() || !off_dt->has_value())
+                if (mode->state != "По расписанию")
                   return;
-                const int on_min = on_dt->hour * 60 + on_dt->minute;
-                const int off_min = off_dt->hour * 60 + off_dt->minute;
+                const auto t_on = on_dt->state_as_esptime();
+                const auto t_off = off_dt->state_as_esptime();
+                if (!t_on.is_valid() || !t_off.is_valid())
+                  return;
+                const int on_min = t_on.hour * 60 + t_on.minute;
+                const int off_min = t_off.hour * 60 + t_off.minute;
                 const bool in_window = (on_min <= off_min) ? (cur >= on_min && cur < off_min)
                                                            : (cur >= on_min || cur < off_min);
                 if (in_window && !sw->state)
@@ -343,7 +347,7 @@ switch:
         output: true
       inverted: false
     id: heater
-    name: "Обогрев / увлажнитель"
+    name: "Обогрев ⁄ увлажнитель"
     restore_mode: RESTORE_DEFAULT_OFF
     icon: mdi:radiator
 
@@ -421,169 +425,153 @@ text_sensor:
 
 datetime:
   - platform: template
-    name: "Свет: верх — Включение"
+    name: "CH1 Вкл — Свет: верх"
     id: dt_light_top_on
     type: time
     optimistic: true
     restore_value: true
     initial_value: "06:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-start
   - platform: template
-    name: "Свет: верх — Выключение"
+    name: "CH1 Выкл — Свет: верх"
     id: dt_light_top_off
     type: time
     optimistic: true
     restore_value: true
     initial_value: "20:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-end
   - platform: template
-    name: "Свет: борт 1 — Включение"
+    name: "CH2 Вкл — Свет: борт 1"
     id: dt_light_side_1_on
     type: time
     optimistic: true
     restore_value: true
     initial_value: "06:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-start
   - platform: template
-    name: "Свет: борт 1 — Выключение"
+    name: "CH2 Выкл — Свет: борт 1"
     id: dt_light_side_1_off
     type: time
     optimistic: true
     restore_value: true
     initial_value: "20:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-end
   - platform: template
-    name: "Свет: борт 2 — Включение"
+    name: "CH3 Вкл — Свет: борт 2"
     id: dt_light_side_2_on
     type: time
     optimistic: true
     restore_value: true
     initial_value: "06:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-start
   - platform: template
-    name: "Свет: борт 2 — Выключение"
+    name: "CH3 Выкл — Свет: борт 2"
     id: dt_light_side_2_off
     type: time
     optimistic: true
     restore_value: true
     initial_value: "20:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-end
   - platform: template
-    name: "Вытяжка: буст — Включение"
+    name: "CH4 Вкл — Вытяжка: буст"
     id: dt_fan_boost_on
     type: time
     optimistic: true
     restore_value: true
     initial_value: "12:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-start
   - platform: template
-    name: "Вытяжка: буст — Выключение"
+    name: "CH4 Выкл — Вытяжка: буст"
     id: dt_fan_boost_off
     type: time
     optimistic: true
     restore_value: true
     initial_value: "12:30:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-end
   - platform: template
-    name: "Клапан CO2 — Включение"
+    name: "CH5 Вкл — Клапан CO2"
     id: dt_co2_valve_on
     type: time
     optimistic: true
     restore_value: true
     initial_value: "08:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-start
   - platform: template
-    name: "Клапан CO2 — Выключение"
+    name: "CH5 Выкл — Клапан CO2"
     id: dt_co2_valve_off
     type: time
     optimistic: true
     restore_value: true
     initial_value: "08:02:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-end
   - platform: template
-    name: "Насос полива — Включение"
+    name: "CH6 Вкл — Насос полива"
     id: dt_pump_on
     type: time
     optimistic: true
     restore_value: true
     initial_value: "09:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-start
   - platform: template
-    name: "Насос полива — Выключение"
+    name: "CH6 Выкл — Насос полива"
     id: dt_pump_off
     type: time
     optimistic: true
     restore_value: true
     initial_value: "09:03:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-end
   - platform: template
-    name: "Обогрев — Включение"
+    name: "CH7 Вкл — Обогрев"
     id: dt_heater_on
     type: time
     optimistic: true
     restore_value: true
     initial_value: "22:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-start
   - platform: template
-    name: "Обогрев — Выключение"
+    name: "CH7 Выкл — Обогрев"
     id: dt_heater_off
     type: time
     optimistic: true
     restore_value: true
     initial_value: "06:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-end
   - platform: template
-    name: "Резервная линия — Включение"
+    name: "CH8 Вкл — Резервная линия"
     id: dt_aux_socket_on
     type: time
     optimistic: true
     restore_value: true
     initial_value: "06:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-start
   - platform: template
-    name: "Резервная линия — Выключение"
+    name: "CH8 Выкл — Резервная линия"
     id: dt_aux_socket_off
     type: time
     optimistic: true
     restore_value: true
     initial_value: "20:00:00"
-    time_id: homeassistant_time
     entity_category: config
     icon: mdi:clock-end
 
 select:
   - platform: template
-    name: "Свет: верх — Режим"
+    name: "CH1 Режим — Свет: верх"
     id: mode_light_top
     optimistic: true
     restore_value: true
@@ -594,7 +582,7 @@ select:
     entity_category: config
     icon: mdi:calendar-clock
   - platform: template
-    name: "Свет: борт 1 — Режим"
+    name: "CH2 Режим — Свет: борт 1"
     id: mode_light_side_1
     optimistic: true
     restore_value: true
@@ -605,7 +593,7 @@ select:
     entity_category: config
     icon: mdi:calendar-clock
   - platform: template
-    name: "Свет: борт 2 — Режим"
+    name: "CH3 Режим — Свет: борт 2"
     id: mode_light_side_2
     optimistic: true
     restore_value: true
@@ -616,7 +604,7 @@ select:
     entity_category: config
     icon: mdi:calendar-clock
   - platform: template
-    name: "Вытяжка: буст — Режим"
+    name: "CH4 Режим — Вытяжка: буст"
     id: mode_fan_boost
     optimistic: true
     restore_value: true
@@ -627,7 +615,7 @@ select:
     entity_category: config
     icon: mdi:calendar-clock
   - platform: template
-    name: "Клапан CO2 — Режим"
+    name: "CH5 Режим — Клапан CO2"
     id: mode_co2_valve
     optimistic: true
     restore_value: true
@@ -638,7 +626,7 @@ select:
     entity_category: config
     icon: mdi:calendar-clock
   - platform: template
-    name: "Насос полива — Режим"
+    name: "CH6 Режим — Насос полива"
     id: mode_pump
     optimistic: true
     restore_value: true
@@ -649,7 +637,7 @@ select:
     entity_category: config
     icon: mdi:calendar-clock
   - platform: template
-    name: "Обогрев — Режим"
+    name: "CH7 Режим — Обогрев"
     id: mode_heater
     optimistic: true
     restore_value: true
@@ -660,7 +648,7 @@ select:
     entity_category: config
     icon: mdi:calendar-clock
   - platform: template
-    name: "Резервная линия — Режим"
+    name: "CH8 Режим — Резервная линия"
     id: mode_aux_socket
     optimistic: true
     restore_value: true
