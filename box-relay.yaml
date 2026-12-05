@@ -3,4 +3,4 @@ esphome:
   friendly_name: BOX_RELAY
 
 packages:
-  board: !include BOX_RELAY.yaml
+  board: !include lib/BOX_RELAY.yaml

@@ -1,8 +1,9 @@
 # Деплой прошивки BOX_RELAY
 
-Репозиторий публичный: аддон ESPHome Device Builder в Home Assistant тянет
-конфиг напрямую отсюда через `packages` (github). Вся логика прошивки — в
-`BOX_RELAY.yaml`, в аддоне лежит только тонкая обёртка `box-relay.yaml`
+Репозиторий публичный: аддон ESPHome Device Builder в Home Assistant держит
+копию конфига и обновляет её из этого репо. Вся логика прошивки — в
+`lib/BOX_RELAY.yaml` (подпапка, чтобы аддон не показывал вторую карточку
+устройства), в корне лежит только тонкая обёртка `box-relay.yaml`
 (её текст — в этом же репо).
 
 Именование: имя устройства ESPHome обязано быть строчным — `box-relay`
@@ -11,7 +12,7 @@
 
 ## Файлы
 
-- `BOX_RELAY.yaml` — полный конфиг платы Waveshare ESP32-S3-ETH-8DI-8RO
+- `lib/BOX_RELAY.yaml` — полный конфиг платы Waveshare ESP32-S3-ETH-8DI-8RO
   (8 реле, 8 DI, RS485, Ethernet W5500). Основа — официальный сэмпл
   [devices.esphome.io](https://devices.esphome.io/devices/waveshare-esp32-s3-eth-8di-8ro/),
   отличия перечислены ниже. Ключи — через `!secret` (значения вне git).
@@ -55,7 +56,7 @@ HA + RTC PCF85063 при загрузке) с временами и перекл
 
 ## Обновление прошивки платы (основной путь)
 
-1. Правишь `BOX_RELAY.yaml` локально.
+1. Правишь `lib/BOX_RELAY.yaml` локально.
 2. `git commit` + `git push`.
 3. HA → Настройки → Дополнения → ESPHome Device Builder → `box-relay` →
    Install → Wirelessly. Обёртка тянет свежий коммит из github
