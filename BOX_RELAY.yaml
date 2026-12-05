@@ -437,6 +437,14 @@ text_sensor:
       name: "${device_name} - MAC Address"
   - platform: version
     name: "ESPHome версия"
+  - platform: template
+    name: "BLE: найден Xiaomi"
+    id: ble_macs
+    icon: mdi:bluetooth
+    entity_category: diagnostic
+    lambda: |-
+      return {""};
+    update_interval: never
 
 datetime:
   - platform: template
@@ -673,13 +681,3 @@ select:
       - "По расписанию"
     entity_category: config
     icon: mdi:calendar-clock
-
-text_sensor:
-  - platform: template
-    name: "BLE: найден Xiaomi"
-    id: ble_macs
-    icon: mdi:bluetooth
-    entity_category: diagnostic
-    lambda: |-
-      return {""};
-    update_interval: never
