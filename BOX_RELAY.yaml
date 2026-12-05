@@ -118,7 +118,7 @@ time:
               if (!now.is_valid()) return;
               const int cur = now.hour * 60 + now.minute;
               const auto apply = [&](auto *sw, auto *mode, auto *on_dt, auto *off_dt) {
-                if (mode->state != "По расписанию")
+                if (mode->current_option() != "По расписанию")
                   return;
                 const auto t_on = on_dt->state_as_esptime();
                 const auto t_off = off_dt->state_as_esptime();
