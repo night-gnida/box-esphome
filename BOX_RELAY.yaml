@@ -396,6 +396,16 @@ button:
 sensor:
   - platform: uptime
     name: "Uptime реле-платы"
+  - platform: xiaomi_hhccjcy01
+    mac_address: "C4:7C:8D:6D:61:12"
+    temperature:
+      name: "Mi Flora: температура"
+    moisture:
+      name: "Mi Flora: влажность почвы"
+    illuminance:
+      name: "Mi Flora: освещённость"
+    conductivity:
+      name: "Mi Flora: EC почвы"
   - platform: modbus_controller
     modbus_controller_id: soil_sensor
     name: "Почва: влажность"
