@@ -9,6 +9,9 @@ esphome:
   min_version: 2025.5.0
   comment: ${device_comment}
   name_add_mac_suffix: false
+  project:
+    name: Waveshare.WAVESHARE ESP32-S3-ETH-8DI-8RO
+    version: "1.0.0"
   on_boot:
     then:
       - pcf85063.read_time
