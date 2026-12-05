@@ -12,8 +12,27 @@
 ## Файлы
 
 - `BOX_RELAY.yaml` — полный конфиг платы Waveshare ESP32-S3-ETH-8DI-8RO
-  (8 реле, 8 DI, RS485, Ethernet W5500, без Wi-Fi). Это remote-пакет:
-  `!secret` внутри запрещён, ключи api/ota приходят через substitutions.
+  (8 реле, 8 DI, RS485, Ethernet W5500). Основа — официальный сэмпл
+  [devices.esphome.io](https://devices.esphome.io/devices/waveshare-esp32-s3-eth-8di-8ro/),
+  отличия перечислены ниже. Ключи — через `!secret` (значения вне git).
+
+## Отличия от официального сэмпла (осознанные, не удалять)
+
+- `restore_mode: RESTORE_DEFAULT_OFF` у всех реле и русские имена/иконки —
+  реле помнят состояние при отключении питания (в сэмпле реле сбрасываются).
+- Wi-Fi резерв: `network: priority: [ethernet, wifi]` + `wifi:`/`captive_portal`
+  (сэмпл Wi-Fi закомментировал; плата живёт на Wi-Fi, патчкорд не подключён).
+- `board: esp32-s3-devkitc-1` без `flash_size` — смена board/flash_size меняет
+  таблицу разделов и ломает OTA (сэмпл сам допускает devkitc-1 в комментарии).
+- `logger: hardware_uart: USB_SERIAL_JTAG` — логи в нативный USB-консоль.
+- DI-входы: русские имена, device_class (door/moisture/safety), фильтры
+  50/100/10 мс под реальные контакты; RS485 9600 8N1 — под наш датчик почвы
+  (в сэмпле 38400/8E1 под реле Waveshare).
+- pca9554 id `relay_expander` (внутренний id, на него ссылаются реле).
+
+Добавлено из сэмпла: rtttl-пищалка + api-действие `rtttl_play`, web_server
+(порт 80), ethernet_info (IP/DNS/MAC), status binary_sensor, полный RTC
+(homeassistant_time → write_time, on_boot read_time), restart по кнопке BOOT.
 - `box-relay.yaml` — обёртка: имя `box-relay`, секреты, `packages` с
   github. Её текст копируется в аддон ESPHome Device Builder.
 - `BOX_IO.yaml` — узел датчиков (ESP32 DevKit, Wi-Fi), локальная сборка

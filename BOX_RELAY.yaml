@@ -1,6 +1,17 @@
+substitutions:
+  device_name: box-relay
+  device_friendly: BOX_RELAY
+  device_comment: Growbox relay (Waveshare ESP32-S3-ETH-8DI-8RO), based on https://devices.esphome.io/devices/waveshare-esp32-s3-eth-8di-8ro
+
 esphome:
-  name: box-relay
-  friendly_name: BOX_RELAY
+  name: ${device_name}
+  friendly_name: ${device_friendly}
+  min_version: 2025.5.0
+  comment: ${device_comment}
+  name_add_mac_suffix: false
+  on_boot:
+    then:
+      - pcf85063.read_time
 
 preferences:
   flash_write_interval: 5s
@@ -18,13 +29,21 @@ psram:
   mode: octal
   speed: 80MHz
 
-ethernet:
-  type: W5500
-  clk_pin: GPIO15
-  mosi_pin: GPIO13
-  miso_pin: GPIO14
-  cs_pin: GPIO16
-  interrupt_pin: GPIO12
+api:
+  encryption:
+    key: !secret box_relay__encryption_key
+  reboot_timeout: 0s
+  actions:
+    - action: rtttl_play
+      variables:
+        song_str: string
+      then:
+        - rtttl.play:
+            rtttl: !lambda 'return song_str;'
+
+ota:
+  - platform: esphome
+    password: !secret box_relay__ota_password
 
 network:
   priority:
@@ -40,27 +59,171 @@ wifi:
 
 captive_portal:
 
-api:
-  encryption:
-    key: !secret box_relay__encryption_key
-  reboot_timeout: 0s
+ethernet:
+  type: W5500
+  clk_pin: GPIO15
+  mosi_pin: GPIO13
+  miso_pin: GPIO14
+  cs_pin: GPIO16
+  interrupt_pin: GPIO12
 
-ota:
-  - platform: esphome
-    password: !secret box_relay__ota_password
+web_server:
+  port: 80
 
 i2c:
   sda: GPIO42
   scl: GPIO41
-  scan: true
+  scan: false
+  frequency: 100kHz
+  id: i2cbus
 
 pca9554:
   - id: relay_expander
     address: 0x20
 
+uart:
+  - id: mod_bus_uart
+    tx_pin: GPIO17
+    rx_pin: GPIO18
+    baud_rate: 9600
+    data_bits: 8
+    stop_bits: 1
+    parity: NONE
+
+modbus:
+  id: modbus_box
+  uart_id: mod_bus_uart
+  send_wait_time: 200ms
+
+modbus_controller:
+  - address: 1
+    id: soil_sensor
+    modbus_id: modbus_box
+    update_interval: 60s
+
 time:
+  - platform: homeassistant
+    id: homeassistant_time
+    on_time_sync:
+      then:
+        pcf85063.write_time:
   - platform: pcf85063
-    id: rtc_time
+    id: pcf85063_time
+
+binary_sensor:
+  - platform: status
+    name: "Status"
+
+  - platform: gpio
+    name: "Кнопка BOOT"
+    id: boot_button
+    pin:
+      number: GPIO0
+      inverted: true
+      ignore_strapping_warning: true
+      mode:
+        input: true
+    disabled_by_default: true
+    on_press:
+      then:
+        - button.press: restart_button
+
+  - platform: gpio
+    pin:
+      number: GPIO4
+      inverted: true
+      mode: INPUT_PULLUP
+    id: di1_door
+    name: "Дверца камеры"
+    device_class: door
+    filters:
+      - delayed_on_off: 50ms
+
+  - platform: gpio
+    pin:
+      number: GPIO5
+      inverted: true
+      mode: INPUT_PULLUP
+    id: di2_leak
+    name: "Протечка на полу"
+    device_class: moisture
+    filters:
+      - delayed_on_off: 100ms
+
+  - platform: gpio
+    pin:
+      number: GPIO6
+      inverted: true
+      mode: INPUT_PULLUP
+    id: di3_tank_low
+    name: "Бак: низкий уровень"
+    device_class: problem
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    pin:
+      number: GPIO7
+      inverted: true
+      mode: INPUT_PULLUP
+    id: di4_tank_high
+    name: "Бак: полный (поплавок верх)"
+    device_class: safety
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    pin:
+      number: GPIO8
+      inverted: true
+      mode: INPUT_PULLUP
+    id: di5_thermal_fuse
+    name: "Термопредохранитель 60C (драйверы)"
+    device_class: safety
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    pin:
+      number: GPIO9
+      inverted: true
+      mode: INPUT_PULLUP
+    id: di6_reserved
+    name: "DI6 резерв"
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    pin:
+      number: GPIO10
+      inverted: true
+      mode: INPUT_PULLUP
+    id: di7_reserved
+    name: "DI7 резерв"
+    filters:
+      - delayed_on_off: 10ms
+
+  - platform: gpio
+    pin:
+      number: GPIO11
+      inverted: true
+      mode: INPUT_PULLUP
+    id: di8_reserved
+    name: "DI8 резерв"
+    filters:
+      - delayed_on_off: 10ms
+
+output:
+  - platform: ledc
+    id: buzzer
+    pin:
+      number: GPIO46
+      ignore_strapping_warning: true
+
+rtttl:
+  output: buzzer
+  id: rtttl_buzzer
+  gain: 30%
 
 light:
   - platform: esp32_rmt_led_strip
@@ -71,25 +234,6 @@ light:
     num_leds: 1
     rgb_order: RGB
     restore_mode: ALWAYS_OFF
-
-output:
-  - platform: ledc
-    id: buzzer
-    pin:
-      number: GPIO46
-      ignore_strapping_warning: true
-
-button:
-  - platform: restart
-    name: "Перезагрузка"
-    entity_category: config
-  - platform: safe_mode
-    name: "Safe Mode"
-    entity_category: config
-  - platform: factory_reset
-    name: "Сброс настроек"
-    entity_category: config
-    disabled_by_default: true
 
 switch:
   - platform: gpio
@@ -187,122 +331,20 @@ switch:
     name: "Резервная линия"
     restore_mode: RESTORE_DEFAULT_OFF
 
-binary_sensor:
-  - platform: gpio
-    pin:
-      number: GPIO0
-      inverted: true
-      ignore_strapping_warning: true
-      mode:
-        input: true
-    id: boot_button
-    name: "Кнопка BOOT"
+button:
+  - platform: restart
+    name: "Перезагрузка"
+    id: restart_button
+    entity_category: config
+  - platform: safe_mode
+    name: "Safe Mode"
+    id: button_safe_mode
+    entity_category: config
+  - platform: factory_reset
+    name: "Сброс настроек"
+    id: factory_reset_button
+    entity_category: config
     disabled_by_default: true
-
-  - platform: gpio
-    pin:
-      number: GPIO4
-      inverted: true
-      mode: INPUT_PULLUP
-    id: di1_door
-    name: "Дверца камеры"
-    device_class: door
-    filters:
-      - delayed_on_off: 50ms
-
-  - platform: gpio
-    pin:
-      number: GPIO5
-      inverted: true
-      mode: INPUT_PULLUP
-    id: di2_leak
-    name: "Протечка на полу"
-    device_class: moisture
-    filters:
-      - delayed_on_off: 100ms
-
-  - platform: gpio
-    pin:
-      number: GPIO6
-      inverted: true
-      mode: INPUT_PULLUP
-    id: di3_tank_low
-    name: "Бак: низкий уровень"
-    device_class: problem
-    filters:
-      - delayed_on_off: 10ms
-
-  - platform: gpio
-    pin:
-      number: GPIO7
-      inverted: true
-      mode: INPUT_PULLUP
-    id: di4_tank_high
-    name: "Бак: полный (поплавок верх)"
-    device_class: safety
-    filters:
-      - delayed_on_off: 10ms
-
-  - platform: gpio
-    pin:
-      number: GPIO8
-      inverted: true
-      mode: INPUT_PULLUP
-    id: di5_thermal_fuse
-    name: "Термопредохранитель 60C (драйверы)"
-    device_class: safety
-    filters:
-      - delayed_on_off: 10ms
-
-  - platform: gpio
-    pin:
-      number: GPIO9
-      inverted: true
-      mode: INPUT_PULLUP
-    id: di6_reserved
-    name: "DI6 резерв"
-    filters:
-      - delayed_on_off: 10ms
-
-  - platform: gpio
-    pin:
-      number: GPIO10
-      inverted: true
-      mode: INPUT_PULLUP
-    id: di7_reserved
-    name: "DI7 резерв"
-    filters:
-      - delayed_on_off: 10ms
-
-  - platform: gpio
-    pin:
-      number: GPIO11
-      inverted: true
-      mode: INPUT_PULLUP
-    id: di8_reserved
-    name: "DI8 резерв"
-    filters:
-      - delayed_on_off: 10ms
-
-uart:
-  id: mod_bus_uart
-  tx_pin: GPIO17
-  rx_pin: GPIO18
-  baud_rate: 9600
-  data_bits: 8
-  stop_bits: 1
-  parity: NONE
-
-modbus:
-  id: modbus_box
-  uart_id: mod_bus_uart
-  send_wait_time: 200ms
-
-modbus_controller:
-  - address: 1
-    id: soil_sensor
-    modbus_id: modbus_box
-    update_interval: 60s
 
 sensor:
   - platform: uptime
@@ -340,5 +382,12 @@ sensor:
     accuracy_decimals: 0
 
 text_sensor:
+  - platform: ethernet_info
+    ip_address:
+      name: "${device_name} - IP Address"
+    dns_address:
+      name: "${device_name} - DNS Address"
+    mac_address:
+      name: "${device_name} - MAC Address"
   - platform: version
     name: "ESPHome версия"
