@@ -80,7 +80,7 @@ esp32_ble_tracker:
     - then:
         - lambda: |-
             for (const auto &sd : x.get_service_datas()) {
-              if (sd.uuid.is_set() && sd.uuid.type() == ESPBTUUID::Type::UUID16 && sd.uuid.uuid16() == 0xFE95) {
+              if (sd.uuid.is_set() && sd.uuid.type() == esphome::ble_device_base::ESPBTUUID::Type::UUID16 && sd.uuid.uuid16() == 0xFE95) {
                 id(ble_macs).publish_state(x.address_str().c_str());
                 break;
               }
