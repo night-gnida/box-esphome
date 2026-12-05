@@ -2,16 +2,5 @@ esphome:
   name: box-relay
   friendly_name: BOX_RELAY
 
-substitutions:
-  api_key: !secret box_relay__encryption_key
-  ota_password: !secret box_relay__ota_password
-  wifi_ssid: !secret wifi_ssid
-  wifi_password: !secret wifi_password
-  ap_password: !secret box_relay__ap_password
-
 packages:
-  board:
-    url: https://github.com/night-gnida/box-esphome
-    files: [BOX_RELAY.yaml]
-    ref: main
-    refresh: 0s
+  board: !include BOX_RELAY.yaml
