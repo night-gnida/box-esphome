@@ -86,6 +86,9 @@ esp32_ble_tracker:
               }
             }
 
+bluetooth_proxy:
+  active: true
+
 i2c:
   sda: GPIO42
   scl: GPIO41
