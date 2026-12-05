@@ -107,6 +107,33 @@ time:
     on_time_sync:
       then:
         pcf85063.write_time:
+    on_time:
+      - seconds: 0
+        then:
+          - lambda: |-
+              auto now = id(homeassistant_time).now();
+              if (!now.is_valid()) return;
+              const int cur = now.hour * 60 + now.minute;
+              const auto apply = [&](auto *sw, auto *mode, auto *on_dt, auto *off_dt) {
+                if (mode->state != "По расписанию" || !on_dt->has_value() || !off_dt->has_value())
+                  return;
+                const int on_min = on_dt->hour * 60 + on_dt->minute;
+                const int off_min = off_dt->hour * 60 + off_dt->minute;
+                const bool in_window = (on_min <= off_min) ? (cur >= on_min && cur < off_min)
+                                                           : (cur >= on_min || cur < off_min);
+                if (in_window && !sw->state)
+                  sw->turn_on();
+                else if (!in_window && sw->state)
+                  sw->turn_off();
+              };
+              apply(id(light_top), id(mode_light_top), id(dt_light_top_on), id(dt_light_top_off));
+              apply(id(light_side_1), id(mode_light_side_1), id(dt_light_side_1_on), id(dt_light_side_1_off));
+              apply(id(light_side_2), id(mode_light_side_2), id(dt_light_side_2_on), id(dt_light_side_2_off));
+              apply(id(fan_boost), id(mode_fan_boost), id(dt_fan_boost_on), id(dt_fan_boost_off));
+              apply(id(co2_valve), id(mode_co2_valve), id(dt_co2_valve_on), id(dt_co2_valve_off));
+              apply(id(pump), id(mode_pump), id(dt_pump_on), id(dt_pump_off));
+              apply(id(heater), id(mode_heater), id(dt_heater_on), id(dt_heater_off));
+              apply(id(aux_socket), id(mode_aux_socket), id(dt_aux_socket_on), id(dt_aux_socket_off));
   - platform: pcf85063
     id: pcf85063_time
 
@@ -391,3 +418,255 @@ text_sensor:
       name: "${device_name} - MAC Address"
   - platform: version
     name: "ESPHome версия"
+
+datetime:
+  - platform: template
+    name: "Свет: верх — Включение"
+    id: dt_light_top_on
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "06:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-start
+  - platform: template
+    name: "Свет: верх — Выключение"
+    id: dt_light_top_off
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "20:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-end
+  - platform: template
+    name: "Свет: борт 1 — Включение"
+    id: dt_light_side_1_on
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "06:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-start
+  - platform: template
+    name: "Свет: борт 1 — Выключение"
+    id: dt_light_side_1_off
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "20:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-end
+  - platform: template
+    name: "Свет: борт 2 — Включение"
+    id: dt_light_side_2_on
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "06:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-start
+  - platform: template
+    name: "Свет: борт 2 — Выключение"
+    id: dt_light_side_2_off
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "20:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-end
+  - platform: template
+    name: "Вытяжка: буст — Включение"
+    id: dt_fan_boost_on
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "12:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-start
+  - platform: template
+    name: "Вытяжка: буст — Выключение"
+    id: dt_fan_boost_off
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "12:30:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-end
+  - platform: template
+    name: "Клапан CO2 — Включение"
+    id: dt_co2_valve_on
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "08:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-start
+  - platform: template
+    name: "Клапан CO2 — Выключение"
+    id: dt_co2_valve_off
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "08:02:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-end
+  - platform: template
+    name: "Насос полива — Включение"
+    id: dt_pump_on
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "09:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-start
+  - platform: template
+    name: "Насос полива — Выключение"
+    id: dt_pump_off
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "09:03:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-end
+  - platform: template
+    name: "Обогрев — Включение"
+    id: dt_heater_on
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "22:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-start
+  - platform: template
+    name: "Обогрев — Выключение"
+    id: dt_heater_off
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "06:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-end
+  - platform: template
+    name: "Резервная линия — Включение"
+    id: dt_aux_socket_on
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "06:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-start
+  - platform: template
+    name: "Резервная линия — Выключение"
+    id: dt_aux_socket_off
+    type: time
+    optimistic: true
+    restore_value: true
+    initial_value: "20:00:00"
+    time_id: homeassistant_time
+    entity_category: config
+    icon: mdi:clock-end
+
+select:
+  - platform: template
+    name: "Свет: верх — Режим"
+    id: mode_light_top
+    optimistic: true
+    restore_value: true
+    initial_option: "Ручной"
+    options:
+      - "Ручной"
+      - "По расписанию"
+    entity_category: config
+    icon: mdi:calendar-clock
+  - platform: template
+    name: "Свет: борт 1 — Режим"
+    id: mode_light_side_1
+    optimistic: true
+    restore_value: true
+    initial_option: "Ручной"
+    options:
+      - "Ручной"
+      - "По расписанию"
+    entity_category: config
+    icon: mdi:calendar-clock
+  - platform: template
+    name: "Свет: борт 2 — Режим"
+    id: mode_light_side_2
+    optimistic: true
+    restore_value: true
+    initial_option: "Ручной"
+    options:
+      - "Ручной"
+      - "По расписанию"
+    entity_category: config
+    icon: mdi:calendar-clock
+  - platform: template
+    name: "Вытяжка: буст — Режим"
+    id: mode_fan_boost
+    optimistic: true
+    restore_value: true
+    initial_option: "Ручной"
+    options:
+      - "Ручной"
+      - "По расписанию"
+    entity_category: config
+    icon: mdi:calendar-clock
+  - platform: template
+    name: "Клапан CO2 — Режим"
+    id: mode_co2_valve
+    optimistic: true
+    restore_value: true
+    initial_option: "Ручной"
+    options:
+      - "Ручной"
+      - "По расписанию"
+    entity_category: config
+    icon: mdi:calendar-clock
+  - platform: template
+    name: "Насос полива — Режим"
+    id: mode_pump
+    optimistic: true
+    restore_value: true
+    initial_option: "Ручной"
+    options:
+      - "Ручной"
+      - "По расписанию"
+    entity_category: config
+    icon: mdi:calendar-clock
+  - platform: template
+    name: "Обогрев — Режим"
+    id: mode_heater
+    optimistic: true
+    restore_value: true
+    initial_option: "Ручной"
+    options:
+      - "Ручной"
+      - "По расписанию"
+    entity_category: config
+    icon: mdi:calendar-clock
+  - platform: template
+    name: "Резервная линия — Режим"
+    id: mode_aux_socket
+    optimistic: true
+    restore_value: true
+    initial_option: "Ручной"
+    options:
+      - "Ручной"
+      - "По расписанию"
+    entity_category: config
+    icon: mdi:calendar-clock
