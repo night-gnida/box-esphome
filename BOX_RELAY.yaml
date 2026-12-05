@@ -3,7 +3,7 @@ substitutions:
   ota_password: ""
 
 esphome:
-  name: grow-relay
+  name: box-relay
   friendly_name: Гроубокс реле
 
 preferences:
@@ -284,14 +284,14 @@ uart:
   parity: NONE
 
 modbus:
-  id: modbus_grow
+  id: modbus_box
   uart_id: mod_bus_uart
   send_wait_time: 200ms
 
 modbus_controller:
   - address: 1
     id: soil_sensor
-    modbus_id: modbus_grow
+    modbus_id: modbus_box
     update_interval: 60s
 
 sensor:

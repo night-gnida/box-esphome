@@ -1,33 +1,36 @@
-# Деплой прошивки BOX_RELAY (grow-relay)
+# Деплой прошивки BOX_RELAY
 
 Репозиторий публичный: аддон ESPHome Device Builder в Home Assistant тянет
 конфиг напрямую отсюда через `packages` (github). Вся логика прошивки — в
-`grow-relay.yaml`, в аддоне лежит только тонкая обёртка `box-relay.yaml`
-(её текст — в этом же репо, файл `box-relay.yaml`).
+`BOX_RELAY.yaml`, в аддоне лежит только тонкая обёртка `box-relay.yaml`
+(её текст — в этом же репо).
+
+Именование: имя устройства ESPHome обязано быть строчным — `box-relay`
+(его менять нельзя, иначе HA создаст новое устройство). Отображаемое имя
+`BOX_RELAY` задаётся через `friendly_name`.
 
 ## Файлы
 
-- `grow-relay.yaml` — полный конфиг платы Waveshare ESP32-S3-ETH-8DI-8RO
+- `BOX_RELAY.yaml` — полный конфиг платы Waveshare ESP32-S3-ETH-8DI-8RO
   (8 реле, 8 DI, RS485, Ethernet W5500, без Wi-Fi). Это remote-пакет:
   `!secret` внутри запрещён, ключи api/ota приходят через substitutions.
-- `box-relay.yaml` — обёртка: имя `box-relay` (должно совпадать с устройством
-  в HA, иначе интеграция создаст новое устройство), секреты, `packages` с
-  `github://night-gnida/box-esphome`.
-- `grow-io.yaml` — узел датчиков Grow-Meter (ESP32 DevKit, Wi-Fi), локальная
-  сборка с `secrets.yaml`.
-- `secrets.yaml` — не в git. Имена: `grow_relay_api_key`, `grow_relay_ota`,
-  `wifi_*`, `grow_io_*`.
+- `box-relay.yaml` — обёртка: имя `box-relay`, секреты, `packages` с
+  github. Её текст копируется в аддон ESPHome Device Builder.
+- `BOX_IO.yaml` — узел датчиков (ESP32 DevKit, Wi-Fi), локальная сборка
+  с `secrets.yaml`.
+- `secrets.yaml` — не в git. Имена: `box_relay_api_key`, `box_relay_ota`,
+  `wifi_*`, `box_io_*`.
 
 ## Обновление прошивки платы (основной путь)
 
-1. Правишь `grow-relay.yaml` локально.
+1. Правишь `BOX_RELAY.yaml` локально.
 2. `git commit` + `git push`.
 3. HA → Настройки → Дополнения → ESPHome Device Builder → `box-relay` →
    Install → Wirelessly. Обёртка тянет свежий коммит из github
    (`refresh: 0s` — кэш не мешает).
 
 Для сборки в аддоне его `secrets.yaml` (`/config/esphome/secrets.yaml` на HA)
-должен содержать те же `grow_relay_api_key` и `grow_relay_ota`; api-ключ обязан
+должен содержать те же `box_relay_api_key` и `box_relay_ota`; api-ключ обязан
 совпадать с ключом текущего устройства, иначе HA-интеграция не подключится.
 
 ## Первый флеш новой платы (USB)
@@ -36,7 +39,7 @@
 
 ```bash
 ./build.sh              # соберёт обёртку box-relay → .pio/build/box-relay/firmware.factory.bin
-./build.sh grow-io      # узел датчиков (нужны wifi_* в secrets.yaml)
+./build.sh BOX_IO       # узел датчиков (нужны wifi_* и box_io_* в secrets.yaml)
 ```
 
 Заливка через браузер: [web.esphome.io](https://web.esphome.io) → Connect →
