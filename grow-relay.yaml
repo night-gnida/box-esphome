@@ -1,6 +1,13 @@
+substitutions:
+  api_key: ""
+  ota_password: ""
+
 esphome:
   name: grow-relay
   friendly_name: Гроубокс реле
+
+preferences:
+  flash_write_interval: 5s
 
 logger:
   hardware_uart: USB_SERIAL_JTAG
@@ -25,12 +32,12 @@ ethernet:
 
 api:
   encryption:
-    key: !secret grow_relay_api_key
+    key: ${api_key}
   reboot_timeout: 0s
 
 ota:
   - platform: esphome
-    password: !secret grow_relay_ota
+    password: ${ota_password}
 
 i2c:
   sda: GPIO42
@@ -84,7 +91,7 @@ switch:
       inverted: false
     id: light_top
     name: "Свет: верх (драйвер 220В)"
-    restore_mode: ALWAYS_OFF
+    restore_mode: RESTORE_DEFAULT_OFF
     icon: mdi:lightbulb
 
   - platform: gpio
@@ -96,7 +103,7 @@ switch:
       inverted: false
     id: light_side_1
     name: "Свет: борт 1 (драйвер 220В)"
-    restore_mode: ALWAYS_OFF
+    restore_mode: RESTORE_DEFAULT_OFF
     icon: mdi:lightbulb
 
   - platform: gpio
@@ -108,7 +115,7 @@ switch:
       inverted: false
     id: light_side_2
     name: "Свет: борт 2 (драйвер 220В)"
-    restore_mode: ALWAYS_OFF
+    restore_mode: RESTORE_DEFAULT_OFF
     icon: mdi:lightbulb
 
   - platform: gpio
@@ -120,7 +127,7 @@ switch:
       inverted: false
     id: fan_boost
     name: "Вытяжка: буст (закоротка конденсатора)"
-    restore_mode: ALWAYS_OFF
+    restore_mode: RESTORE_DEFAULT_OFF
     icon: mdi:fan
 
   - platform: gpio
@@ -132,7 +139,7 @@ switch:
       inverted: false
     id: co2_valve
     name: "Клапан CO2"
-    restore_mode: ALWAYS_OFF
+    restore_mode: RESTORE_DEFAULT_OFF
     icon: mdi:molecule-co2
 
   - platform: gpio
@@ -144,7 +151,7 @@ switch:
       inverted: false
     id: pump
     name: "Насос полива"
-    restore_mode: ALWAYS_OFF
+    restore_mode: RESTORE_DEFAULT_OFF
     icon: mdi:water-pump
 
   - platform: gpio
@@ -156,7 +163,7 @@ switch:
       inverted: false
     id: heater
     name: "Обогрев / увлажнитель"
-    restore_mode: ALWAYS_OFF
+    restore_mode: RESTORE_DEFAULT_OFF
     icon: mdi:radiator
 
   - platform: gpio
@@ -168,7 +175,7 @@ switch:
       inverted: false
     id: aux_socket
     name: "Резервная линия"
-    restore_mode: ALWAYS_OFF
+    restore_mode: RESTORE_DEFAULT_OFF
 
 binary_sensor:
   - platform: gpio

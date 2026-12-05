@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-NAME="${1:-grow-relay}"
+NAME="${1:-box-relay}"
 
 docker compose pull esphome >/dev/null 2>&1 || true
 docker compose run --rm esphome config "${NAME}.yaml"

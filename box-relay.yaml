@@ -1,0 +1,14 @@
+esphome:
+  name: box-relay
+  friendly_name: BOX_RELAY
+
+substitutions:
+  api_key: !secret grow_relay_api_key
+  ota_password: !secret grow_relay_ota
+
+packages:
+  board:
+    url: https://github.com/night-gnida/box-esphome
+    files: [grow-relay.yaml]
+    ref: main
+    refresh: 0s
