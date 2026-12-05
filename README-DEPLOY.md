@@ -18,8 +18,9 @@
   github. Её текст копируется в аддон ESPHome Device Builder.
 - `BOX_IO.yaml` — узел датчиков (ESP32 DevKit, Wi-Fi), локальная сборка
   с `secrets.yaml`.
-- `secrets.yaml` — не в git. Имена: `box_relay_api_key`, `box_relay_ota`,
-  `wifi_*`, `box_io_*`.
+- `secrets.yaml` — не в git. Имена: `box_relay__encryption_key`,
+  `box_relay__ota_password`, `box_relay__ap_password`, `wifi_ssid`,
+  `wifi_password`, `box_io_api_key`, `box_io_ota`.
 
 ## Обновление прошивки платы (основной путь)
 
@@ -30,8 +31,14 @@
    (`refresh: 0s` — кэш не мешает).
 
 Для сборки в аддоне его `secrets.yaml` (`/config/esphome/secrets.yaml` на HA)
-должен содержать те же `box_relay_api_key` и `box_relay_ota`; api-ключ обязан
-совпадать с ключом текущего устройства, иначе HA-интеграция не подключится.
+должен содержать те же имена: `box_relay__encryption_key`,
+`box_relay__ota_password`, `box_relay__ap_password`, `wifi_ssid`,
+`wifi_password`; api-ключ обязан совпадать с ключом текущего устройства,
+иначе HA-интеграция не подключится.
+
+Сеть платы: Ethernet (W5500) приоритетен, Wi-Fi — резерв
+(`network: priority: [ethernet, wifi]`, ESP32-only фича ESPHome 2026.7+);
+при обрыве кабеля устройство не теряется.
 
 ## Первый флеш новой платы (USB)
 
