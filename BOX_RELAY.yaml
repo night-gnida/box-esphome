@@ -79,11 +79,12 @@ esp32_ble_tracker:
   on_ble_advertise:
     - then:
         - lambda: |-
-            if (!x.get_service_data_uuid().has_value())
-              return;
-            if (x.get_service_data_uuid().value != 0xFE95)
-              return;
-            id(ble_macs).publish_state(x.address_str().c_str());
+            for (const auto &sd : x.get_service_datas()) {
+              if (sd.uuid.is_set() && sd.uuid.type() == ESPBTUUID::Type::UUID16 && sd.uuid.uuid16() == 0xFE95) {
+                id(ble_macs).publish_state(x.address_str().c_str());
+                break;
+              }
+            }
 
 i2c:
   sda: GPIO42
